@@ -1,3 +1,4 @@
+import { NewsDataSource, newsItemKey } from '../view/NewsDataSource';
 import { ListStyle } from '../common/constants/IndexConstants';
 import DataBaseHelper from '../entryability/DataBaseHelper';
 import { NewsItem } from '../entryability/EntryAbility'
@@ -7,16 +8,17 @@ import { NoResource } from '../view/NoResourceComponent';
 
 @Component
 struct MyCollectionPage {
-    @State newsData: NewsItem[] = []
+    private newsData: NewsDataSource = new NewsDataSource();
+    @State hasNews: boolean = false;
     private context = getContext(this) as common.UIAbilityContext;
 
     build() {
         List() {
-            if (this.newsData.length>0){
-                ForEach(this.newsData, (item: NewsItem) => {
+            if (this.hasNews) {
+                LazyForEach(this.newsData, (item: NewsItem) => {
                     NewsItemComponent({ item: item })
                         .margin({ top: ListStyle.LIST_ITEM_MARGIN_TOP })
-                });
+                }, newsItemKey);
             }else{
                 NoResource()
             }
@@ -31,7 +33,8 @@ struct MyCollectionPage {
         let dbh = new DataBaseHelper(this.context)
         dbh.createDataBase().then(() => {
             dbh.getCollectionFromDB("STARRED").then((res)=>{
-                this.newsData = res;
+                this.newsData.reload(res);
+                this.hasNews = res.length > 0;
             })
         })
     }

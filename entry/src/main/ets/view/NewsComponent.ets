@@ -1,3 +1,4 @@
+import { NewsDataSource, newsItemKey } from './NewsDataSource';
 import { ListStyle } from '../common/constants/IndexConstants';
 import { NewsItem } from '../entryability/EntryAbility';
 import { NewsItemComponent } from './NewsItemComponent';
@@ -14,7 +15,7 @@ async function getNewsFromDBTask(): Promise<Array<NewsItem>> {
 
 @Component
 struct NewsComponent {
-    @State FeatureNews: Array<NewsItem> = [];
+    private featureNews: NewsDataSource = new NewsDataSource();
     @State TechnologyNews: Array<NewsItem> = [];
     @State GamesNews: Array<NewsItem> = [];
     @State HealthNews: Array<NewsItem> = [];
@@ -27,10 +28,10 @@ struct NewsComponent {
             Tabs({ barPosition: BarPosition.Start }) {
                 TabContent() {
                     List() {
-                        ForEach(this.FeatureNews, (item: NewsItem) => {
+                        LazyForEach(this.featureNews, (item: NewsItem) => {
                             NewsItemComponent({ item: item })
                                 .margin({ top: ListStyle.LIST_ITEM_MARGIN_TOP })
-                        });
+                        }, newsItemKey);
                     }
                     .width(ListStyle.LIST_WIDTH)
                     .height(ListStyle.LIST_HEIGHT)
@@ -163,7 +164,7 @@ struct NewsComponent {
                 //在创建数据库之后立即拉取新闻数据
                 taskpool.execute(getNewsFromDBTask).then((ret) => {
                     dbh.getNewsFromDB("Feature").then((res) => {
-                        this.FeatureNews = res;
+                        this.featureNews.reload(res);
                     })
                 })
                 taskpool.execute(getNewsFromDBTask).then((ret) => {

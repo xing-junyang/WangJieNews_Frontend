@@ -1,3 +1,4 @@
+import { NewsDataSource, newsItemKey } from '../view/NewsDataSource';
 import { ListStyle } from '../common/constants/IndexConstants';
 import { NewsItem } from '../entryability/EntryAbility'
 import { NewsItemComponent } from '../view/NewsItemComponent';
@@ -7,17 +8,18 @@ import { NoResource } from '../view/NoResourceComponent';
 
 @Component
 struct MyLikesPage {
-    @State newsData: NewsItem[] = []
+    private newsData: NewsDataSource = new NewsDataSource();
+    @State hasNews: boolean = false;
     private context = getContext(this) as common.UIAbilityContext;
     dbh = new DataBaseHelper(this.context)
 
     build() {
         List() {
-            if (this.newsData.length>0){
-                ForEach(this.newsData, (item: NewsItem) => {
+            if (this.hasNews) {
+                LazyForEach(this.newsData, (item: NewsItem) => {
                     NewsItemComponent({ item: item })
                         .margin({ top: ListStyle.LIST_ITEM_MARGIN_TOP })
-                });
+                }, newsItemKey);
             }else{
                 NoResource()
             }
@@ -34,7 +36,8 @@ struct MyLikesPage {
     aboutToAppear() {
         this.dbh.createDataBase().then(() => {
             this.dbh.getCollectionFromDB("LIKES").then((res)=>{
-                this.newsData = res;
+                this.newsData.reload(res);
+                this.hasNews = res.length > 0;
             })
         })
     }
